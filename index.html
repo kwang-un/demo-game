@@ -3,79 +3,137 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NEON DRIFT - Demo Web Game</title>
+  <title>APEX F1 - 3D Grand Prix Racing</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app">
-    <header class="hud">
-      <div class="hud-group">
-        <div class="stat">
-          <span class="label">SCORE</span>
-          <span id="score" class="value">0</span>
+  <div id="game-root">
+    <canvas id="race-canvas"></canvas>
+
+    <!-- Top Broadcast Timing Bar -->
+    <header class="top-hud">
+      <div class="f1-badge">
+        <span class="f1-mark">F1</span>
+        <span class="track-name">APEX GRAND PRIX</span>
+      </div>
+
+      <div class="timing-strip">
+        <div class="timing-cell">
+          <span class="lbl">POS</span>
+          <span id="pos-val" class="val pos">P6<small>/6</small></span>
         </div>
-        <div class="stat">
-          <span class="label">BEST</span>
-          <span id="best" class="value accent">0</span>
+        <div class="timing-cell">
+          <span class="lbl">LAP</span>
+          <span id="lap-val" class="val">1<small>/3</small></span>
         </div>
-        <div class="stat">
-          <span class="label">COMBO</span>
-          <span id="combo" class="value gold">x1</span>
+        <div class="timing-cell wide">
+          <span class="lbl">TIME</span>
+          <span id="time-val" class="val mono">00:00.000</span>
+        </div>
+        <div class="timing-cell wide">
+          <span class="lbl">BEST LAP</span>
+          <span id="best-val" class="val mono accent">--:--.---</span>
         </div>
       </div>
 
-      <div class="hud-right">
-        <div class="pulse-meter" title="Space 키 또는 버튼으로 펄스 노바 발동">
-          <span class="label">PULSE</span>
-          <div class="bar-track">
-            <div id="pulse-fill" class="bar-fill"></div>
-          </div>
-        </div>
-        <button id="pulse-btn" class="icon-btn pulse-action" type="button" disabled>NOVA</button>
-        <button id="mute-btn" class="icon-btn" type="button" aria-label="소리 켜기/끄기">SFX ON</button>
-        <button id="pause-btn" class="icon-btn" type="button" aria-label="일시정지">PAUSE</button>
+      <div class="top-actions">
+        <button id="cam-btn" class="hud-btn" type="button" title="카메라 전환 (C)">CAM: CHASE</button>
+        <button id="mute-btn" class="hud-btn" type="button" title="사운드 켜기/끄기 (M)">SFX ON</button>
+        <button id="restart-btn" class="hud-btn" type="button" title="다시 시작 (R)">RESTART</button>
       </div>
     </header>
 
-    <main class="stage-wrap">
-      <canvas id="game-canvas"></canvas>
+    <!-- 5 Red Start Lights -->
+    <div id="start-lights" class="start-lights hidden">
+      <div class="light-pod"><span class="bulb"></span><span class="bulb"></span></div>
+      <div class="light-pod"><span class="bulb"></span><span class="bulb"></span></div>
+      <div class="light-pod"><span class="bulb"></span><span class="bulb"></span></div>
+      <div class="light-pod"><span class="bulb"></span><span class="bulb"></span></div>
+      <div class="light-pod"><span class="bulb"></span><span class="bulb"></span></div>
+    </div>
 
-      <div id="overlay" class="overlay visible">
-        <div class="panel">
-          <p class="eyebrow">DEMO WEB ARCADE</p>
-          <h1 id="overlay-title">NEON DRIFT</h1>
-          <p id="overlay-subtitle" class="subtitle">
-            에너지 오브를 모아 콤보를 쌓고, 쏟아지는 운석을 피하세요.<br />
-            펄스 게이지가 차면 <strong>Space</strong> 또는 <strong>NOVA</strong>로 주변 운석을 날려버릴 수 있습니다.
-          </p>
+    <div id="banner-msg" class="banner-msg hidden">LIGHTS OUT!</div>
 
-          <div id="final-stats" class="final-stats hidden">
-            <div>
-              <span class="label">FINAL SCORE</span>
-              <strong id="final-score">0</strong>
-            </div>
-            <div>
-              <span class="label">BEST SCORE</span>
-              <strong id="final-best">0</strong>
-            </div>
-            <div>
-              <span class="label">MAX COMBO</span>
-              <strong id="final-combo">x1</strong>
-            </div>
+    <!-- Minimap -->
+    <div class="minimap-wrap">
+      <canvas id="minimap" width="170" height="170"></canvas>
+    </div>
+
+    <!-- Bottom F1 Telemetry Cluster -->
+    <div class="telemetry">
+      <div class="rpm-leds" id="rpm-leds"></div>
+      <div class="telemetry-main">
+        <div class="gear-box">
+          <span class="lbl">GEAR</span>
+          <span id="gear-val" class="gear-num">N</span>
+        </div>
+        <div class="speed-box">
+          <span id="speed-val" class="speed-num">0</span>
+          <span class="unit">KM/H</span>
+        </div>
+        <div class="ers-box">
+          <div class="ers-head">
+            <span class="lbl">ERS / DRS</span>
+            <span id="drs-tag" class="drs-tag">READY</span>
           </div>
-
-          <button id="start-btn" class="primary-btn" type="button">PLAY NOW</button>
-
-          <div class="controls-hint">
-            <span>이동: WASD / 방향키 / 마우스 또는 터치 드래그</span>
-            <span>스킬: Space (펄스 노바)</span>
-            <span>일시정지: P</span>
+          <div class="ers-track">
+            <div id="ers-fill" class="ers-fill"></div>
           </div>
         </div>
       </div>
-    </main>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div class="touch-controls" id="touch-controls">
+      <div class="touch-left">
+        <button id="t-left" class="touch-btn" type="button">◀</button>
+        <button id="t-right" class="touch-btn" type="button">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="t-boost" class="touch-btn boost" type="button">DRS</button>
+        <button id="t-brake" class="touch-btn brake" type="button">BRK</button>
+        <button id="t-gas" class="touch-btn gas" type="button">GAS</button>
+      </div>
+    </div>
+
+    <!-- Start / Finish Overlay -->
+    <div id="overlay" class="overlay visible">
+      <div class="card">
+        <div class="card-badge">3D FORMULA RACING</div>
+        <h1 id="overlay-title">APEX F1</h1>
+        <p id="overlay-sub" class="card-sub">
+          3D 그랑프리 서킷에서 5대의 라이벌 F1 머신을 추월하고 3랩 완주 우승에 도전하세요.
+        </p>
+
+        <div id="result-grid" class="result-grid hidden">
+          <div>
+            <span class="lbl">FINISH</span>
+            <strong id="res-pos">P1</strong>
+          </div>
+          <div>
+            <span class="lbl">TOTAL TIME</span>
+            <strong id="res-total">00:00.000</strong>
+          </div>
+          <div>
+            <span class="lbl">BEST LAP</span>
+            <strong id="res-best">00:00.000</strong>
+          </div>
+        </div>
+
+        <button id="start-btn" class="start-btn" type="button">START GRAND PRIX</button>
+
+        <div class="keys-guide">
+          <span><strong>W / ↑</strong> 가속</span>
+          <span><strong>S / ↓</strong> 브레이크</span>
+          <span><strong>A D / ← →</strong> 조향</span>
+          <span><strong>Space / Shift</strong> DRS 부스트</span>
+          <span><strong>C</strong> 카메라 전환</span>
+          <span><strong>R</strong> 재시작</span>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script src="game.js"></script>
+  <script type="module" src="game.js"></script>
 </body>
 </html>

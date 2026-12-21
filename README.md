@@ -1,27 +1,26 @@
-# NEON DRIFT (`demo-game`)
+# APEX F1 - 3D Grand Prix Racing (`demo-game`)
 
-별도 빌드나 패키지 설치 없이 브라우저에서 바로 실행하고 정적 호스팅으로 즉시 배포할 수 있는 웹 아케이드 게임입니다.
+Three.js 기반 3D F1 레이싱 웹 게임입니다. 별도 빌드 없이 정적 파일만으로 실행되며 GitHub Pages에 바로 배포됩니다.
 
-## 바로 실행하기
+## 플레이 링크
 
-1. `index.html` 파일을 브라우저로 직접 열기
-2. 또는 로컬 서버로 실행:
+- https://kwang-un.github.io/demo-game/
 
-```powershell
-npx serve .
-```
+## 주요 기능
+
+- **3D 그랑프리 서킷**: 고속 직선, 코너, 시케인, 적백 FIA 연석, 방호벽, 스타트 갠트리, 관중석
+- **F1 머신 & 라이벌 AI**: 5대의 라이벌 F1 머신과 3랩 그랑프리 순위 경쟁(P1-P6)
+- **F1 5-레드 라이트 스타트**: 실제 F1 방식의 5구 점등 후 소등 스타트
+- **ERS / DRS 부스트**: `Space` 또는 `Shift`로 리어 윙 DRS 개방 및 가속 부스트
+- **텔레메트리 HUD & 미니맵**: 8단 기어, 15구 RPM LED, 속도계(KM/H), 실시간 2D 미니맵, 최고 랩타임 저장
+- **3종 카메라 뷰**: Chase / T-Cam(온보드) / Nose (`C` 키 전환)
 
 ## 조작 방법
 
-- **이동**: `WASD` / 방향키 / 마우스 또는 터치 드래그
-- **펄스 노바 스킬**: `Space` 또는 상단 `NOVA` 버튼 (에너지 오브를 모아 게이지 100% 달성 시 사용)
-- **일시정지**: `P` 또는 상단 `PAUSE` 버튼
-
-## 배포 방법
-
-정적 파일(`index.html`, `style.css`, `game.js`)만으로 구성되어 있어 아래 플랫폼 어디든 바로 배포할 수 있습니다.
-
-- **Cloudflare Pages**: `npx wrangler pages deploy . --project-name demo-game`
-- **Vercel**: `npx vercel --prod`
-- **Netlify**: `npx netlify deploy --prod --dir .`
-- **GitHub Pages**: 저장소에 푸시 후 Settings > Pages에서 브랜치 선택
+- **가속**: `W` / `↑`
+- **브레이크 / 후진**: `S` / `↓`
+- **조향**: `A` `D` / `←` `→`
+- **DRS 부스트**: `Space` / `Shift`
+- **카메라 전환**: `C`
+- **사운드 켜기/끄기**: `M`
+- **재시작**: `R`
