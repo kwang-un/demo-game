@@ -845,20 +845,20 @@ function computePlayerPosition() {
 // ============================================================
 function updateCountdown(dt) {
   countdownTimer += dt;
-  const targetPods = Math.min(5, Math.floor(countdownTimer / 0.65) + 1);
-  if (countdownTimer < 3.25) {
+  const targetPods = Math.min(5, Math.floor(countdownTimer / 0.42) + 1);
+  if (countdownTimer < 2.1) {
     while (litPods < targetPods) {
       lightPods[litPods].classList.add("on");
-      playBeep(440, 0.14, 0.08);
+      playBeep(440, 0.12, 0.08);
       litPods++;
     }
-  } else if (countdownTimer >= 3.85) {
+  } else if (countdownTimer >= 2.55) {
     lightPods.forEach((p) => p.classList.remove("on"));
     startLightsEl.classList.add("hidden");
     raceState = "racing";
     player.lapStartTime = 0;
-    playBeep(880, 0.28, 0.11);
-    showBanner("LIGHTS OUT!", 1.5);
+    playBeep(880, 0.25, 0.11);
+    showBanner("LIGHTS OUT!", 1.4);
   }
 }
 
@@ -1233,6 +1233,10 @@ window.addEventListener("resize", () => {
 window.addEventListener("keydown", (e) => {
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
     e.preventDefault();
+  }
+  if (e.code === "Enter" || (e.code === "Space" && (raceState === "menu" || raceState === "finished"))) {
+    resetRace(true);
+    return;
   }
   if (e.code === "KeyW" || e.code === "ArrowUp") input.gas = true;
   if (e.code === "KeyS" || e.code === "ArrowDown") input.brake = true;
