@@ -3,138 +3,170 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>APEX F1 - 3D Grand Prix Racing</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23e10600'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial' font-weight='900' font-style='italic' font-size='34'>F1</text></svg>" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <title>STARLIGHT DUEL - 미소녀 대전 격투</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ff4d94'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial' font-weight='900' font-size='32'>★</text></svg>" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
-  <div id="game-root">
-    <canvas id="race-canvas"></canvas>
+  <div id="app">
+    <canvas id="battle-canvas"></canvas>
 
-    <!-- Top Broadcast Timing Bar -->
-    <header class="top-hud">
-      <div class="f1-badge">
-        <span class="f1-mark">F1</span>
-        <span class="track-name">APEX GRAND PRIX</span>
+    <!-- Top Battle HUD -->
+    <header id="battle-hud" class="battle-hud hidden">
+      <div class="fighter-hud p1">
+        <div class="portrait-ring" id="p1-ring">
+          <span id="p1-avatar" class="avatar-badge">★</span>
+        </div>
+        <div class="bars-col">
+          <div class="name-row">
+            <span id="p1-name" class="f-name">HANA</span>
+            <div id="p1-rounds" class="rounds">
+              <span class="round-dot"></span>
+              <span class="round-dot"></span>
+            </div>
+          </div>
+          <div class="hp-track">
+            <div id="p1-hp-lag" class="hp-lag"></div>
+            <div id="p1-hp" class="hp-fill"></div>
+          </div>
+          <div class="sp-row">
+            <div class="sp-track">
+              <div id="p1-sp" class="sp-fill"></div>
+            </div>
+            <span id="p1-sp-label" class="sp-lbl">0%</span>
+          </div>
+        </div>
       </div>
 
-      <div class="timing-strip">
-        <div class="timing-cell">
-          <span class="lbl">POS</span>
-          <span id="pos-val" class="val pos">P6<small>/6</small></span>
-        </div>
-        <div class="timing-cell">
-          <span class="lbl">LAP</span>
-          <span id="lap-val" class="val">1<small>/3</small></span>
-        </div>
-        <div class="timing-cell wide">
-          <span class="lbl">TIME</span>
-          <span id="time-val" class="val mono">00:00.000</span>
-        </div>
-        <div class="timing-cell wide">
-          <span class="lbl">BEST LAP</span>
-          <span id="best-val" class="val mono accent">--:--.---</span>
+      <div class="center-clock">
+        <span id="round-label" class="round-lbl">ROUND 1</span>
+        <span id="timer-val" class="timer-num">99</span>
+        <div class="hud-mini-btns">
+          <button id="mute-btn" class="mini-btn" type="button">SFX</button>
+          <button id="menu-btn" class="mini-btn" type="button">SELECT</button>
         </div>
       </div>
 
-      <div class="top-actions">
-        <button id="cam-btn" class="hud-btn" type="button" title="카메라 전환 (C)">CAM: CHASE</button>
-        <button id="mute-btn" class="hud-btn" type="button" title="사운드 켜기/끄기 (M)">SFX ON</button>
-        <button id="restart-btn" class="hud-btn" type="button" title="다시 시작 (R)">RESTART</button>
+      <div class="fighter-hud p2">
+        <div class="bars-col">
+          <div class="name-row">
+            <div id="p2-rounds" class="rounds">
+              <span class="round-dot"></span>
+              <span class="round-dot"></span>
+            </div>
+            <span id="p2-name" class="f-name">SERA</span>
+          </div>
+          <div class="hp-track">
+            <div id="p2-hp-lag" class="hp-lag"></div>
+            <div id="p2-hp" class="hp-fill"></div>
+          </div>
+          <div class="sp-row">
+            <span id="p2-sp-label" class="sp-lbl">0%</span>
+            <div class="sp-track">
+              <div id="p2-sp" class="sp-fill"></div>
+            </div>
+          </div>
+        </div>
+        <div class="portrait-ring" id="p2-ring">
+          <span id="p2-avatar" class="avatar-badge">✦</span>
+        </div>
       </div>
     </header>
 
-    <!-- 5 Red Start Lights -->
-    <div id="start-lights" class="start-lights hidden">
-      <div class="light-pod"><span class="bulb"></span><span class="bulb"></span></div>
-      <div class="light-pod"><span class="bulb"></span><span class="bulb"></span></div>
-      <div class="light-pod"><span class="bulb"></span><span class="bulb"></span></div>
-      <div class="light-pod"><span class="bulb"></span><span class="bulb"></span></div>
-      <div class="light-pod"><span class="bulb"></span><span class="bulb"></span></div>
+    <!-- Combo Counters -->
+    <div id="p1-combo" class="combo-box left hidden">
+      <strong id="p1-combo-num">2</strong>
+      <span>HITS!</span>
+    </div>
+    <div id="p2-combo" class="combo-box right hidden">
+      <strong id="p2-combo-num">2</strong>
+      <span>HITS!</span>
     </div>
 
-    <div id="banner-msg" class="banner-msg hidden">LIGHTS OUT!</div>
+    <!-- Center Announcement -->
+    <div id="announce" class="announce hidden">FIGHT!</div>
 
-    <!-- Minimap -->
-    <div class="minimap-wrap">
-      <canvas id="minimap" width="170" height="170"></canvas>
-    </div>
-
-    <!-- Bottom F1 Telemetry Cluster -->
-    <div class="telemetry">
-      <div class="rpm-leds" id="rpm-leds"></div>
-      <div class="telemetry-main">
-        <div class="gear-box">
-          <span class="lbl">GEAR</span>
-          <span id="gear-val" class="gear-num">N</span>
-        </div>
-        <div class="speed-box">
-          <span id="speed-val" class="speed-num">0</span>
-          <span class="unit">KM/H</span>
-        </div>
-        <div class="ers-box">
-          <div class="ers-head">
-            <span class="lbl">ERS / DRS</span>
-            <span id="drs-tag" class="drs-tag">READY</span>
-          </div>
-          <div class="ers-track">
-            <div id="ers-fill" class="ers-fill"></div>
-          </div>
+    <!-- Anime Ultimate Cut-In -->
+    <div id="cutin" class="cutin hidden">
+      <div class="cutin-band">
+        <canvas id="cutin-canvas" width="240" height="180"></canvas>
+        <div class="cutin-text">
+          <span class="cutin-tag">ULTIMATE ART</span>
+          <strong id="cutin-skill">SAKURA FLASH</strong>
         </div>
       </div>
     </div>
 
-    <!-- Mobile Touch Controls -->
-    <div class="touch-controls" id="touch-controls">
-      <div class="touch-left">
-        <button id="t-left" class="touch-btn" type="button">◀</button>
-        <button id="t-right" class="touch-btn" type="button">▶</button>
+    <!-- Mobile / Touch Controls -->
+    <div id="touch-pad" class="touch-pad hidden">
+      <div class="touch-dpad">
+        <button data-act="left" class="t-btn" type="button">◀</button>
+        <button data-act="down" class="t-btn" type="button">방어</button>
+        <button data-act="up" class="t-btn" type="button">▲</button>
+        <button data-act="right" class="t-btn" type="button">▶</button>
       </div>
-      <div class="touch-right">
-        <button id="t-boost" class="touch-btn boost" type="button">DRS</button>
-        <button id="t-brake" class="touch-btn brake" type="button">BRK</button>
-        <button id="t-gas" class="touch-btn gas" type="button">GAS</button>
+      <div class="touch-acts">
+        <button data-act="light" class="t-btn atk" type="button">약</button>
+        <button data-act="heavy" class="t-btn hvy" type="button">강</button>
+        <button data-act="special" class="t-btn spc" type="button">스킬</button>
+        <button data-act="super" class="t-btn ult" type="button">필살</button>
       </div>
     </div>
 
-    <!-- Start / Finish Overlay -->
-    <div id="overlay" class="overlay visible">
-      <div class="card">
-        <div class="card-badge">3D FORMULA RACING</div>
-        <h1 id="overlay-title">APEX F1</h1>
-        <p id="overlay-sub" class="card-sub">
-          3D 그랑프리 서킷에서 5대의 라이벌 F1 머신을 추월하고 3랩 완주 우승에 도전하세요.
-        </p>
+    <!-- Character Select & Title Overlay -->
+    <div id="select-overlay" class="overlay visible">
+      <div class="select-panel">
+        <div class="title-block">
+          <span class="eyebrow">ANIME 2D FIGHTING ARENA</span>
+          <h1>STARLIGHT DUEL</h1>
+          <p class="subtitle">캐릭터를 선택하고 화려한 콤보와 필살기로 승부하세요!</p>
+        </div>
 
-        <div id="result-grid" class="result-grid hidden">
-          <div>
-            <span class="lbl">FINISH</span>
-            <strong id="res-pos">P1</strong>
-          </div>
-          <div>
-            <span class="lbl">TOTAL TIME</span>
-            <strong id="res-total">00:00.000</strong>
-          </div>
-          <div>
-            <span class="lbl">BEST LAP</span>
-            <strong id="res-best">00:00.000</strong>
+        <div class="mode-bar">
+          <button id="mode-cpu" class="mode-btn active" type="button">1P VS CPU</button>
+          <button id="mode-2p" class="mode-btn" type="button">2P 로컬 대전</button>
+          <div id="diff-wrap" class="diff-wrap">
+            <button data-diff="easy" class="diff-btn" type="button">EASY</button>
+            <button data-diff="normal" class="diff-btn active" type="button">NORMAL</button>
+            <button data-diff="hard" class="diff-btn" type="button">HARD</button>
           </div>
         </div>
 
-        <button id="start-btn" class="start-btn" type="button">START GRAND PRIX</button>
+        <div class="roster-wrap">
+          <div class="pick-side">
+            <span class="side-tag p1-tag">1P SELECT</span>
+            <div id="p1-grid" class="char-grid"></div>
+          </div>
+          <div class="vs-badge">VS</div>
+          <div class="pick-side">
+            <span id="p2-side-tag" class="side-tag p2-tag">CPU SELECT</span>
+            <div id="p2-grid" class="char-grid"></div>
+          </div>
+        </div>
 
-        <div class="keys-guide">
-          <span><strong>W / ↑</strong> 가속</span>
-          <span><strong>S / ↓</strong> 브레이크</span>
-          <span><strong>A D / ← →</strong> 조향</span>
-          <span><strong>Space / Shift</strong> DRS 부스트</span>
-          <span><strong>C</strong> 카메라 전환</span>
-          <span><strong>R</strong> 재시작</span>
+        <button id="fight-btn" class="fight-btn" type="button">BATTLE START!</button>
+
+        <div class="controls-bar">
+          <div><strong>1P</strong>: 이동 `A D` / 점프 `W` / 방어 `S` / 약 `J` / 강 `K` / 스킬 `L` / 필살 `U` 또는 `Space`</div>
+          <div class="sub-ctrl">1P 단독 모드에서는 방향키 + `Z X C V`도 지원 · 2P 대전 시 2P는 방향키 + `Numpad 1 2 3 0` (또는 `, . / ;`)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Match Result Overlay -->
+    <div id="result-overlay" class="overlay">
+      <div class="result-panel">
+        <span class="eyebrow">MATCH FINISHED</span>
+        <h2 id="winner-title">HANA WINS!</h2>
+        <p id="winner-quote" class="winner-quote">"빛보다 빠르게, 승리를 향해!"</p>
+        <div class="result-actions">
+          <button id="rematch-btn" class="fight-btn" type="button">REMATCH</button>
+          <button id="to-select-btn" class="sec-btn" type="button">CHARACTER SELECT</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script type="module" src="game.js?v=2"></script>
+  <script src="game.js?v=3"></script>
 </body>
 </html>
