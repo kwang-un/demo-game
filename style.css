@@ -56,8 +56,8 @@ body,
 }
 
 .portrait-ring {
-  width: 54px;
-  height: 54px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   border: 3px solid var(--pink);
   background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.25), rgba(18, 12, 31, 0.95));
@@ -65,12 +65,15 @@ body,
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
   box-shadow: 0 0 18px rgba(255, 77, 148, 0.45);
 }
 
-.avatar-badge {
-  font-size: 24px;
-  font-weight: 900;
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
 }
 
 .bars-col {
@@ -537,16 +540,23 @@ body,
 }
 
 .char-dot {
-  width: 38px;
-  height: 38px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
-  font-weight: 900;
   flex-shrink: 0;
-  border: 2px solid rgba(255, 255, 255, 0.5);
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: rgba(15, 10, 28, 0.85);
+}
+
+.char-dot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
 }
 
 .char-meta strong {

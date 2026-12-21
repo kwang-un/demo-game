@@ -231,11 +231,30 @@
   }
 
   // ============================================================
+  // Preload Anime Character Sprites, Portraits & Stage Art
+  // ============================================================
+  const ASSETS = {
+    stage: new Image(),
+    sprites: {},
+    portraits: {}
+  };
+  ASSETS.stage.src = "assets/stage_bg.jpg?v=4";
+  for (const c of ROSTER) {
+    const sp = new Image();
+    sp.src = `assets/${c.id}.png?v=4`;
+    ASSETS.sprites[c.id] = sp;
+
+    const pt = new Image();
+    pt.src = `assets/${c.id}_portrait.png?v=4`;
+    ASSETS.portraits[c.id] = pt;
+  }
+
+  // ============================================================
   // State & Stage Coordinates (Virtual 1280 x 720 Arena)
   // ============================================================
   const STAGE_W = 1280;
   const STAGE_H = 720;
-  const GROUND_Y = 588;
+  const GROUND_Y = 636;
   const GRAVITY = 1650;
 
   let gameMode = "cpu"; // cpu | 2p
@@ -285,7 +304,7 @@
       btn1.type = "button";
       btn1.className = `char-card${p1Pick === idx ? " selected-p1" : ""}`;
       btn1.innerHTML = `
-        <div class="char-dot" style="background:${c.hair};">${c.icon}</div>
+        <div class="char-dot" style="border-color:${c.hair};"><img src="assets/${c.id}_portrait.png?v=4" alt="${c.shortName}" /></div>
         <div class="char-meta">
           <strong>${c.name}</strong>
           <span>${c.title}</span>
@@ -302,7 +321,7 @@
       btn2.type = "button";
       btn2.className = `char-card${p2Pick === idx ? " selected-p2" : ""}`;
       btn2.innerHTML = `
-        <div class="char-dot" style="background:${c.hair};">${c.icon}</div>
+        <div class="char-dot" style="border-color:${c.hair};"><img src="assets/${c.id}_portrait.png?v=4" alt="${c.shortName}" /></div>
         <div class="char-meta">
           <strong>${c.name}</strong>
           <span>${c.title}</span>
@@ -379,8 +398,8 @@
 
     p1NameEl.textContent = p1.data.shortName;
     p2NameEl.textContent = p2.data.shortName;
-    p1AvatarEl.textContent = p1.data.icon;
-    p2AvatarEl.textContent = p2.data.icon;
+    p1AvatarEl.src = `assets/${p1.data.id}_portrait.png?v=4`;
+    p2AvatarEl.src = `assets/${p2.data.id}_portrait.png?v=4`;
     p1RingEl.style.borderColor = p1.data.hair;
     p2RingEl.style.borderColor = p2.data.hair;
 
@@ -447,8 +466,8 @@
       recovery: 0.14,
       damage: 58,
       chip: 8,
-      range: 108,
-      knockX: 190,
+      range: 148,
+      knockX: 210,
       knockY: -120,
       stun: 0.28,
       spGain: 12,
@@ -460,8 +479,8 @@
       recovery: 0.24,
       damage: 112,
       chip: 18,
-      range: 132,
-      knockX: 390,
+      range: 180,
+      knockX: 410,
       knockY: -340,
       stun: 0.44,
       spGain: 18,
@@ -473,8 +492,8 @@
       recovery: 0.28,
       damage: 125,
       chip: 24,
-      range: 155,
-      knockX: 430,
+      range: 205,
+      knockX: 440,
       knockY: -380,
       stun: 0.48,
       spGain: 16,
@@ -486,7 +505,7 @@
       recovery: 0.32,
       damage: 255,
       chip: 55,
-      range: 260,
+      range: 300,
       knockX: 560,
       knockY: -470,
       stun: 0.65,
@@ -502,80 +521,24 @@
     cutinCtx.clearRect(0, 0, w, h);
 
     // Speed lines
-    cutinCtx.strokeStyle = "rgba(255,255,255,0.35)";
+    cutinCtx.strokeStyle = "rgba(255,255,255,0.4)";
     for (let i = 0; i < 16; i++) {
       const y = (i / 16) * h;
       cutinCtx.lineWidth = 2 + (i % 3);
       cutinCtx.beginPath();
       cutinCtx.moveTo(0, y);
-      cutinCtx.lineTo(w, y - 14);
+      cutinCtx.lineTo(w, y - 16);
       cutinCtx.stroke();
     }
 
-    // Back hair
-    cutinCtx.fillStyle = charData.hairDark;
-    cutinCtx.beginPath();
-    cutinCtx.arc(120, 96, 62, 0, Math.PI * 2);
-    cutinCtx.fill();
-
-    // Neck & Shoulders
-    cutinCtx.fillStyle = charData.outfit;
-    cutinCtx.beginPath();
-    cutinCtx.ellipse(120, 174, 62, 34, 0, Math.PI, Math.PI * 2);
-    cutinCtx.fill();
-
-    // Face
-    cutinCtx.fillStyle = charData.skin;
-    cutinCtx.beginPath();
-    cutinCtx.ellipse(120, 98, 42, 46, 0, 0, Math.PI * 2);
-    cutinCtx.fill();
-
-    // Fierce Anime Eyes
-    for (const ex of [102, 138]) {
-      cutinCtx.fillStyle = "#ffffff";
-      cutinCtx.beginPath();
-      cutinCtx.ellipse(ex, 100, 12, 13, 0, 0, Math.PI * 2);
-      cutinCtx.fill();
-
-      cutinCtx.fillStyle = charData.eye;
-      cutinCtx.beginPath();
-      cutinCtx.ellipse(ex, 101, 8, 10, 0, 0, Math.PI * 2);
-      cutinCtx.fill();
-
-      cutinCtx.fillStyle = "#ffffff";
-      cutinCtx.beginPath();
-      cutinCtx.arc(ex - 3, 96, 3.2, 0, Math.PI * 2);
-      cutinCtx.fill();
+    const pt = ASSETS.portraits[charData.id];
+    if (pt && pt.complete && pt.naturalWidth > 0) {
+      cutinCtx.save();
+      cutinCtx.shadowColor = charData.hair;
+      cutinCtx.shadowBlur = 22;
+      cutinCtx.drawImage(pt, (w - 180) * 0.5, 0, 180, 180);
+      cutinCtx.restore();
     }
-
-    // Determined eyebrows + shout mouth
-    cutinCtx.strokeStyle = charData.hairDark;
-    cutinCtx.lineWidth = 3.5;
-    cutinCtx.beginPath();
-    cutinCtx.moveTo(88, 82);
-    cutinCtx.lineTo(114, 88);
-    cutinCtx.moveTo(152, 82);
-    cutinCtx.lineTo(126, 88);
-    cutinCtx.stroke();
-
-    cutinCtx.fillStyle = "#ff6b8b";
-    cutinCtx.beginPath();
-    cutinCtx.ellipse(120, 124, 9, 7, 0, 0, Math.PI * 2);
-    cutinCtx.fill();
-
-    // Front bangs
-    cutinCtx.fillStyle = charData.hair;
-    cutinCtx.beginPath();
-    cutinCtx.moveTo(72, 92);
-    cutinCtx.quadraticCurveTo(85, 42, 120, 40);
-    cutinCtx.quadraticCurveTo(158, 42, 168, 92);
-    cutinCtx.lineTo(150, 74);
-    cutinCtx.lineTo(136, 92);
-    cutinCtx.lineTo(120, 70);
-    cutinCtx.lineTo(104, 92);
-    cutinCtx.lineTo(90, 74);
-    cutinCtx.closePath();
-    cutinCtx.fill();
   }
 
   function triggerAttack(fighter, kind) {
@@ -625,13 +588,13 @@
     // Visual slash arc
     if (kind !== "special" || fighter.data.specialType === "dashSlash" || fighter.data.specialType === "thunderUpper") {
       slashEffects.push({
-        x: fighter.x + fighter.facing * 56,
-        y: fighter.y - 68,
+        x: fighter.x + fighter.facing * 78,
+        y: fighter.y - 125,
         facing: fighter.facing,
         color: kind === "super" ? "#ffd447" : fighter.data.accent,
-        radius: kind === "super" ? 135 : kind === "heavy" ? 86 : 64,
-        life: kind === "super" ? 0.32 : 0.16,
-        maxLife: kind === "super" ? 0.32 : 0.16
+        radius: kind === "super" ? 165 : kind === "heavy" ? 112 : 84,
+        life: kind === "super" ? 0.34 : 0.18,
+        maxLife: kind === "super" ? 0.34 : 0.18
       });
     }
   }
@@ -641,10 +604,10 @@
       owner,
       type,
       isSuper,
-      x: owner.x + owner.facing * 54,
-      y: owner.y - 72,
+      x: owner.x + owner.facing * 78,
+      y: owner.y - 132,
       vx: owner.facing * (isSuper ? 780 : 540),
-      radius: isSuper ? 44 : 22,
+      radius: isSuper ? 48 : 24,
       damage: isSuper ? 245 : 95,
       chip: isSuper ? 45 : 18,
       color: owner.data.accent,
@@ -1005,8 +968,8 @@
       updateFighter(p2, p1, dt, c2);
 
       // Pushbox separation
-      const overlap = 74 - Math.abs(p1.x - p2.x);
-      if (overlap > 0 && Math.abs(p1.y - p2.y) < 105) {
+      const overlap = 104 - Math.abs(p1.x - p2.x);
+      if (overlap > 0 && Math.abs(p1.y - p2.y) < 175) {
         const push = overlap * 0.5;
         if (p1.x < p2.x) {
           p1.x -= push;
@@ -1024,8 +987,8 @@
         pr.life -= dt;
         const target = pr.owner === p1 ? p2 : p1;
         if (
-          Math.abs(pr.x - target.x) < pr.radius + 34 &&
-          Math.abs(pr.y - (target.y - 72)) < pr.radius + 54
+          Math.abs(pr.x - target.x) < pr.radius + 54 &&
+          Math.abs(pr.y - (target.y - 132)) < pr.radius + 95
         ) {
           applyHit(pr.owner, target, {
             damage: pr.damage,
@@ -1125,71 +1088,25 @@
   // Anime Stage & Character Renderer
   // ============================================================
   function drawStage() {
-    // Twilight anime sky gradient
-    const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-    sky.addColorStop(0, "#1c1238");
-    sky.addColorStop(0.55, "#4c2262");
-    sky.addColorStop(1, "#ff7aa8");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, STAGE_W, GROUND_Y);
-
-    // Big glowing anime moon
-    ctx.save();
-    ctx.shadowColor = "#ffd8ec";
-    ctx.shadowBlur = 45;
-    ctx.fillStyle = "#fff3fa";
-    ctx.beginPath();
-    ctx.arc(STAGE_W * 0.5, 200, 74, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Distant skyline silhouettes
-    ctx.fillStyle = "rgba(28, 16, 52, 0.72)";
-    const buildings = [
-      [0, 360, 120], [110, 310, 90], [190, 380, 130], [310, 290, 100],
-      [400, 350, 110], [820, 340, 120], [930, 280, 105], [1030, 350, 130], [1150, 300, 140]
-    ];
-    for (const [bx, by, bw] of buildings) {
-      ctx.fillRect(bx, by, bw, GROUND_Y - by);
+    if (ASSETS.stage.complete && ASSETS.stage.naturalWidth > 0) {
+      ctx.drawImage(ASSETS.stage, 0, 0, STAGE_W, STAGE_H);
+      // Slight contrast vignette at top for HUD readability
+      const topGrad = ctx.createLinearGradient(0, 0, 0, 140);
+      topGrad.addColorStop(0, "rgba(12, 6, 26, 0.55)");
+      topGrad.addColorStop(1, "rgba(12, 6, 26, 0)");
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(0, 0, STAGE_W, 140);
+    } else {
+      ctx.fillStyle = "#1c1238";
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
     }
 
-    // Shrine Torii Gate silhouette in center background
-    ctx.fillStyle = "rgba(42, 16, 54, 0.85)";
-    ctx.fillRect(540, 310, 20, GROUND_Y - 310);
-    ctx.fillRect(720, 310, 20, GROUND_Y - 310);
-    ctx.fillRect(505, 302, 270, 20);
-    ctx.fillRect(525, 348, 230, 14);
-
-    // Glowing arena floor
-    const floorGrad = ctx.createLinearGradient(0, GROUND_Y, 0, STAGE_H);
-    floorGrad.addColorStop(0, "#2f1e4c");
-    floorGrad.addColorStop(1, "#140b24");
-    ctx.fillStyle = floorGrad;
-    ctx.fillRect(0, GROUND_Y, STAGE_W, STAGE_H - GROUND_Y);
-
-    // Neon floor line & perspective grid
-    ctx.strokeStyle = "rgba(255, 130, 195, 0.45)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, GROUND_Y);
-    ctx.lineTo(STAGE_W, GROUND_Y);
-    ctx.stroke();
-
-    ctx.strokeStyle = "rgba(255, 130, 195, 0.14)";
-    ctx.lineWidth = 1.5;
-    for (let x = -200; x <= STAGE_W + 200; x += 120) {
-      ctx.beginPath();
-      ctx.moveTo(STAGE_W / 2 + (x - STAGE_W / 2) * 0.55, GROUND_Y);
-      ctx.lineTo(x, STAGE_H);
-      ctx.stroke();
-    }
-
-    // Sakura petals
+    // Drifting sakura petals
     for (const p of petals) {
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
-      ctx.fillStyle = "rgba(255, 190, 222, 0.78)";
+      ctx.fillStyle = "rgba(255, 198, 228, 0.85)";
       ctx.beginPath();
       ctx.ellipse(0, 0, p.r * 1.4, p.r * 0.7, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -1199,233 +1116,85 @@
 
   function drawAnimeFighter(f) {
     const d = f.data;
-    const bob = f.state === "idle" ? Math.sin(worldTime * 6 + f.side) * 3 : 0;
-    const stride = f.state === "move" ? Math.sin(worldTime * 15) * 11 : 0;
-    const lean =
-      f.state === "attack" ? 0.16 :
-      f.state === "hitstun" ? -0.22 :
-      f.state === "ko" ? -1.25 :
-      f.state === "move" ? 0.08 : 0;
+    const sprite = ASSETS.sprites[d.id];
+    const targetH = 278;
 
     // Ground shadow
-    ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
     ctx.beginPath();
-    ctx.ellipse(f.x, GROUND_Y + 6, 36, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(f.x, GROUND_Y + 6, 56, 13, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    if (!sprite || !sprite.complete || sprite.naturalWidth === 0) return;
+
+    const targetW = targetH * (sprite.naturalWidth / sprite.naturalHeight);
+    const breath = f.state === "idle" ? Math.sin(worldTime * 5.2 + f.side) * 0.018 : 0;
+    const runBounce = f.state === "move" ? Math.abs(Math.sin(worldTime * 13)) * -10 : 0;
+    const winBounce = f.state === "win" ? Math.abs(Math.sin(worldTime * 7)) * -14 : 0;
+
+    let lungeX = 0;
+    let rot = 0;
+    let sx = 1 - breath * 0.5;
+    let sy = 1 + breath;
+
+    if (f.state === "move") {
+      rot = 0.06;
+    } else if (f.state === "attack" && f.attack) {
+      const prog = Math.min(1, f.stateTime / (f.attack.startup + f.attack.active + f.attack.recovery));
+      const strike = Math.sin(prog * Math.PI);
+      lungeX = strike * (f.attack.isSuper ? 56 : f.attack.heavy ? 36 : 22);
+      rot = strike * 0.14;
+      sx = 1 + strike * 0.06;
+      sy = 1 - strike * 0.03;
+    } else if (f.state === "hitstun") {
+      rot = -0.22;
+      lungeX = -14;
+    } else if (f.state === "guard") {
+      sx = 0.96;
+      sy = 0.94;
+      rot = -0.05;
+    } else if (f.state === "ko") {
+      rot = -1.35;
+    }
+
+    // Motion-blur afterimage during Heavy / Special / Super
+    if (f.state === "attack" && f.attack && (f.attack.heavy || f.attack.isSuper)) {
+      ctx.save();
+      ctx.translate(f.x - f.facing * 26, f.y + runBounce);
+      ctx.scale(f.facing * sx, sy);
+      ctx.rotate(rot);
+      ctx.globalAlpha = 0.34;
+      ctx.filter = "brightness(1.4) saturate(1.5)";
+      ctx.drawImage(sprite, -targetW * 0.5, -targetH, targetW, targetH);
+      ctx.restore();
+    }
 
     ctx.save();
-    ctx.translate(f.x, f.y + bob);
-    ctx.scale(f.facing, 1);
-    ctx.rotate(lean);
+    ctx.translate(f.x + f.facing * lungeX, f.y + runBounce + winBounce);
+    ctx.scale(f.facing * sx, sy);
+    ctx.rotate(rot);
 
-    // Back hair / Twin-tails / Ponytail
-    const hairWave = Math.sin(worldTime * 8 + f.side) * 6;
-    ctx.fillStyle = d.hairDark;
-    if (d.hairStyle === "twintails") {
-      ctx.beginPath();
-      ctx.moveTo(-18, -112);
-      ctx.quadraticCurveTo(-48, -88 + hairWave, -36, -42 + hairWave);
-      ctx.quadraticCurveTo(-24, -68, -12, -98);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(14, -112);
-      ctx.quadraticCurveTo(36, -86 - hairWave, 28, -46 - hairWave);
-      ctx.quadraticCurveTo(18, -72, 10, -98);
-      ctx.fill();
-    } else if (d.hairStyle === "long") {
-      ctx.beginPath();
-      ctx.moveTo(-22, -114);
-      ctx.quadraticCurveTo(-34, -64 + hairWave, -24, -26 + hairWave);
-      ctx.lineTo(14, -30 + hairWave);
-      ctx.quadraticCurveTo(24, -72, 16, -114);
-      ctx.fill();
-    } else if (d.hairStyle === "ponytail") {
-      ctx.beginPath();
-      ctx.moveTo(-14, -120);
-      ctx.quadraticCurveTo(-52, -108 + hairWave, -44, -60 + hairWave);
-      ctx.quadraticCurveTo(-26, -80, -10, -108);
-      ctx.fill();
-    } else {
-      ctx.beginPath();
-      ctx.arc(-2, -102, 26, 0, Math.PI * 2);
-      ctx.fill();
+    // Subtle colored aura when SP is MAX or during Super
+    if (f.sp >= 100 || (f.state === "attack" && f.attack && f.attack.isSuper)) {
+      ctx.shadowColor = "#ffd447";
+      ctx.shadowBlur = 24;
+    } else if (f.state === "hitstun") {
+      ctx.filter = "brightness(1.55) sepia(0.4) hue-rotate(-30deg)";
     }
 
-    // Legs + Knee-high socks + Shoes
-    ctx.lineWidth = 10;
-    ctx.lineCap = "round";
-    // Back leg
-    ctx.strokeStyle = d.skin;
-    ctx.beginPath();
-    ctx.moveTo(-8, -44);
-    ctx.lineTo(-10 - stride, -20);
-    ctx.stroke();
-    ctx.strokeStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.moveTo(-10 - stride, -20);
-    ctx.lineTo(-12 - stride, -4);
-    ctx.stroke();
-
-    // Front leg
-    ctx.strokeStyle = d.skin;
-    ctx.beginPath();
-    ctx.moveTo(8, -44);
-    ctx.lineTo(10 + stride, -20);
-    ctx.stroke();
-    ctx.strokeStyle = d.outfit;
-    ctx.beginPath();
-    ctx.moveTo(10 + stride, -20);
-    ctx.lineTo(12 + stride, -4);
-    ctx.stroke();
-
-    // Pleated Anime Skirt
-    ctx.fillStyle = d.accent;
-    ctx.beginPath();
-    ctx.moveTo(-16, -64);
-    ctx.lineTo(16, -64);
-    ctx.lineTo(26, -38);
-    ctx.lineTo(-26, -38);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = d.outfit;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Torso / Blazer
-    ctx.fillStyle = d.outfit;
-    ctx.beginPath();
-    ctx.roundRect(-15, -94, 30, 34, 8);
-    ctx.fill();
-
-    // Ribbon / Bow on chest
-    ctx.fillStyle = d.hair;
-    ctx.beginPath();
-    ctx.arc(4, -84, 5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Head (Anime proportions)
-    ctx.fillStyle = d.skin;
-    ctx.beginPath();
-    ctx.arc(2, -112, 22, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Eyes
-    if (f.state === "hitstun" || f.state === "ko") {
-      ctx.strokeStyle = "#3a2233";
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(4, -116); ctx.lineTo(12, -112); ctx.lineTo(4, -108);
-      ctx.stroke();
-    } else if (f.state === "win") {
-      ctx.strokeStyle = "#3a2233";
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.arc(9, -111, 6, Math.PI, Math.PI * 2);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.ellipse(10, -111, 6.2, 7.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = d.eye;
-      ctx.beginPath();
-      ctx.ellipse(11, -110, 4.2, 5.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(9, -113, 1.8, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Blush
-    ctx.fillStyle = "rgba(255, 110, 150, 0.35)";
-    ctx.beginPath();
-    ctx.ellipse(13, -102, 4.5, 2.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Front Hair Bangs
-    ctx.fillStyle = d.hair;
-    ctx.beginPath();
-    ctx.arc(0, -116, 23, Math.PI * 0.92, Math.PI * 2.08);
-    ctx.lineTo(16, -114);
-    ctx.lineTo(10, -120);
-    ctx.lineTo(4, -112);
-    ctx.lineTo(-4, -120);
-    ctx.lineTo(-12, -110);
-    ctx.closePath();
-    ctx.fill();
-
-    // Attack Arm & Weapon
-    const armReach = f.state === "attack" ? 32 : 12;
-    ctx.strokeStyle = d.skin;
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.moveTo(6, -84);
-    ctx.lineTo(18 + armReach, -78 - (f.state === "attack" ? 6 : 0));
-    ctx.stroke();
-
-    // Weapon drawing
-    ctx.save();
-    ctx.translate(18 + armReach, -78 - (f.state === "attack" ? 6 : 0));
-    if (d.weapon === "katana") {
-      ctx.rotate(f.state === "attack" ? 0.35 : -0.65);
-      ctx.strokeStyle = "#f8fafc";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(52, -10);
-      ctx.stroke();
-      ctx.strokeStyle = d.hair;
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(-6, 1);
-      ctx.lineTo(6, -1);
-      ctx.stroke();
-    } else if (d.weapon === "staff") {
-      ctx.rotate(f.state === "attack" ? 0.25 : -0.4);
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(-16, 16);
-      ctx.lineTo(36, -34);
-      ctx.stroke();
-      ctx.fillStyle = d.accent;
-      ctx.shadowColor = d.accent;
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.arc(38, -36, 9, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (d.weapon === "gauntlet") {
-      ctx.fillStyle = d.accent;
-      ctx.shadowColor = d.accent;
-      ctx.shadowBlur = f.state === "attack" ? 18 : 6;
-      ctx.beginPath();
-      ctx.arc(4, 0, 10, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (d.weapon === "scythe") {
-      ctx.rotate(f.state === "attack" ? 0.55 : -0.45);
-      ctx.strokeStyle = "#312e81";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(-22, 22);
-      ctx.lineTo(38, -36);
-      ctx.stroke();
-      ctx.strokeStyle = d.accent;
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.arc(30, -24, 24, -Math.PI * 0.75, Math.PI * 0.15);
-      ctx.stroke();
-    }
-    ctx.restore();
+    ctx.drawImage(sprite, -targetW * 0.5, -targetH, targetW, targetH);
+    ctx.filter = "none";
+    ctx.shadowBlur = 0;
 
     // Guard Magic Shield
     if (f.state === "guard") {
       ctx.strokeStyle = "#67e8f9";
       ctx.fillStyle = "rgba(103, 232, 249, 0.22)";
-      ctx.lineWidth = 3;
+      ctx.shadowColor = "#67e8f9";
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.ellipse(26, -74, 16, 54, 0, 0, Math.PI * 2);
+      ctx.ellipse(54, -135, 24, 96, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
