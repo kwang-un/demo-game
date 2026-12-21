@@ -231,21 +231,25 @@
   }
 
   // ============================================================
-  // Preload Anime Character Sprites, Portraits & Stage Art
+  // Preload Anime Character Multi-Pose Sprites, Portraits & Stage Art
   // ============================================================
   const ASSETS = {
     stage: new Image(),
     sprites: {},
     portraits: {}
   };
-  ASSETS.stage.src = "assets/stage_bg.jpg?v=4";
+  ASSETS.stage.src = "assets/stage_bg.jpg?v=5";
+  const POSES = ["idle", "attack", "special", "jump", "hit"];
   for (const c of ROSTER) {
-    const sp = new Image();
-    sp.src = `assets/${c.id}.png?v=4`;
-    ASSETS.sprites[c.id] = sp;
+    ASSETS.sprites[c.id] = {};
+    for (const pose of POSES) {
+      const img = new Image();
+      img.src = pose === "idle" ? `assets/${c.id}.png?v=5` : `assets/${c.id}_${pose}.png?v=5`;
+      ASSETS.sprites[c.id][pose] = img;
+    }
 
     const pt = new Image();
-    pt.src = `assets/${c.id}_portrait.png?v=4`;
+    pt.src = `assets/${c.id}_portrait.png?v=5`;
     ASSETS.portraits[c.id] = pt;
   }
 
@@ -894,14 +898,28 @@
         if (ctrl.right) moveDir += 1;
 
         f.vx = moveDir * f.data.speed;
+        if (moveDir !== 0 && f.y >= GROUND_Y - 1 && Math.random() < 0.25) {
+          particles.push({
+            x: f.x - moveDir * 24,
+            y: GROUND_Y - 6,
+            vx: -moveDir * (40 + Math.random() * 60),
+            vy: -20 - Math.random() * 35,
+            r: 4 + Math.random() * 4,
+            color: "rgba(255, 230, 245, 0.55)",
+            life: 0.24,
+            maxLife: 0.24
+          });
+        }
         if (ctrl.up && f.y >= GROUND_Y - 1) {
           f.vy = -f.data.jump;
           f.y = GROUND_Y - 2;
+          spawnBurst(f.x, GROUND_Y - 4, "rgba(255,255,255,0.7)", 8, 130);
         }
         f.state = f.y < GROUND_Y - 1 ? "jump" : moveDir !== 0 ? "move" : "idle";
       }
     }
 
+    const wasAir = f.y < GROUND_Y - 1;
     // Apply gravity & velocity
     f.vy += GRAVITY * dt;
     f.x += f.vx * dt;
@@ -912,6 +930,9 @@
     }
 
     if (f.y >= GROUND_Y) {
+      if (wasAir && f.vy > 220) {
+        spawnBurst(f.x, GROUND_Y - 4, "rgba(255,235,245,0.65)", 10, 140);
+      }
       f.y = GROUND_Y;
       f.vy = 0;
     }
@@ -1116,57 +1137,92 @@
 
   function drawAnimeFighter(f) {
     const d = f.data;
-    const sprite = ASSETS.sprites[d.id];
+    const poseMap = ASSETS.sprites[d.id];
     const targetH = 278;
 
     // Ground shadow
+    const airScale = Math.max(0.45, 1 - (GROUND_Y - f.y) / 480);
     ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
     ctx.beginPath();
-    ctx.ellipse(f.x, GROUND_Y + 6, 56, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(f.x, GROUND_Y + 6, 56 * airScale, 13 * airScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    if (!poseMap) return;
+
+    // Select active action pose sprite
+    let poseKey = "idle";
+    if (f.state === "hitstun" || f.state === "ko") {
+      poseKey = "hit";
+    } else if (f.state === "attack" && f.attack) {
+      if (f.stateTime < f.attack.startup * 0.7) {
+        poseKey = "idle";
+      } else if (f.attack.kind === "special" || f.attack.kind === "super") {
+        poseKey = "special";
+      } else {
+        poseKey = "attack";
+      }
+    } else if (f.state === "jump") {
+      poseKey = "jump";
+    } else if (f.state === "win") {
+      poseKey = "special";
+    }
+
+    const sprite = (poseMap[poseKey] && poseMap[poseKey].complete && poseMap[poseKey].naturalWidth > 0)
+      ? poseMap[poseKey]
+      : poseMap.idle;
     if (!sprite || !sprite.complete || sprite.naturalWidth === 0) return;
 
     const targetW = targetH * (sprite.naturalWidth / sprite.naturalHeight);
-    const breath = f.state === "idle" ? Math.sin(worldTime * 5.2 + f.side) * 0.018 : 0;
-    const runBounce = f.state === "move" ? Math.abs(Math.sin(worldTime * 13)) * -10 : 0;
-    const winBounce = f.state === "win" ? Math.abs(Math.sin(worldTime * 7)) * -14 : 0;
+    const breath = f.state === "idle" ? Math.sin(worldTime * 5.2 + f.side) * 0.022 : 0;
+    const runBounce = f.state === "move" ? Math.abs(Math.sin(worldTime * 14)) * -14 : 0;
+    const runTilt = f.state === "move" ? 0.09 + Math.sin(worldTime * 14) * 0.04 : 0;
+    const winBounce = f.state === "win" ? Math.abs(Math.sin(worldTime * 7)) * -16 : 0;
 
     let lungeX = 0;
-    let rot = 0;
-    let sx = 1 - breath * 0.5;
+    let rot = runTilt;
+    let sx = 1 - breath * 0.6;
     let sy = 1 + breath;
 
-    if (f.state === "move") {
-      rot = 0.06;
-    } else if (f.state === "attack" && f.attack) {
-      const prog = Math.min(1, f.stateTime / (f.attack.startup + f.attack.active + f.attack.recovery));
+    if (f.state === "attack" && f.attack) {
+      const total = f.attack.startup + f.attack.active + f.attack.recovery;
+      const prog = Math.min(1, f.stateTime / total);
       const strike = Math.sin(prog * Math.PI);
-      lungeX = strike * (f.attack.isSuper ? 56 : f.attack.heavy ? 36 : 22);
-      rot = strike * 0.14;
-      sx = 1 + strike * 0.06;
-      sy = 1 - strike * 0.03;
+      if (f.stateTime < f.attack.startup * 0.7) {
+        // Anticipation wind-up
+        lungeX = -14;
+        rot = -0.08;
+        sx = 0.94;
+        sy = 1.04;
+      } else {
+        // Impact snap
+        lungeX = strike * (f.attack.isSuper ? 64 : f.attack.heavy ? 42 : 26);
+        rot = strike * 0.08;
+        sx = 1 + strike * 0.08;
+        sy = 1 - strike * 0.04;
+      }
     } else if (f.state === "hitstun") {
-      rot = -0.22;
-      lungeX = -14;
+      rot = -0.14;
+      lungeX = -16 + Math.sin(worldTime * 55) * 4;
     } else if (f.state === "guard") {
       sx = 0.96;
-      sy = 0.94;
-      rot = -0.05;
+      sy = 0.93;
+      rot = -0.06;
     } else if (f.state === "ko") {
-      rot = -1.35;
+      rot = -1.25;
     }
 
-    // Motion-blur afterimage during Heavy / Special / Super
+    // Motion-blur afterimages during Heavy / Special / Super / Move
     if (f.state === "attack" && f.attack && (f.attack.heavy || f.attack.isSuper)) {
-      ctx.save();
-      ctx.translate(f.x - f.facing * 26, f.y + runBounce);
-      ctx.scale(f.facing * sx, sy);
-      ctx.rotate(rot);
-      ctx.globalAlpha = 0.34;
-      ctx.filter = "brightness(1.4) saturate(1.5)";
-      ctx.drawImage(sprite, -targetW * 0.5, -targetH, targetW, targetH);
-      ctx.restore();
+      for (let g = 1; g <= 2; g++) {
+        ctx.save();
+        ctx.translate(f.x + f.facing * (lungeX - g * 24), f.y + runBounce);
+        ctx.scale(f.facing * sx, sy);
+        ctx.rotate(rot);
+        ctx.globalAlpha = 0.34 / g;
+        ctx.filter = "brightness(1.45) saturate(1.6)";
+        ctx.drawImage(sprite, -targetW * 0.5, -targetH, targetW, targetH);
+        ctx.restore();
+      }
     }
 
     ctx.save();
@@ -1174,12 +1230,12 @@
     ctx.scale(f.facing * sx, sy);
     ctx.rotate(rot);
 
-    // Subtle colored aura when SP is MAX or during Super
-    if (f.sp >= 100 || (f.state === "attack" && f.attack && f.attack.isSuper)) {
-      ctx.shadowColor = "#ffd447";
-      ctx.shadowBlur = 24;
+    // Aura when SP is MAX or during Super/Special
+    if (f.sp >= 100 || (f.state === "attack" && f.attack && (f.attack.isSuper || f.attack.kind === "special"))) {
+      ctx.shadowColor = f.state === "attack" && f.attack.isSuper ? "#ffd447" : d.hair;
+      ctx.shadowBlur = 26;
     } else if (f.state === "hitstun") {
-      ctx.filter = "brightness(1.55) sepia(0.4) hue-rotate(-30deg)";
+      ctx.filter = "brightness(1.55) sepia(0.45) hue-rotate(-30deg)";
     }
 
     ctx.drawImage(sprite, -targetW * 0.5, -targetH, targetW, targetH);
@@ -1189,12 +1245,12 @@
     // Guard Magic Shield
     if (f.state === "guard") {
       ctx.strokeStyle = "#67e8f9";
-      ctx.fillStyle = "rgba(103, 232, 249, 0.22)";
+      ctx.fillStyle = "rgba(103, 232, 249, 0.24)";
       ctx.shadowColor = "#67e8f9";
-      ctx.shadowBlur = 16;
+      ctx.shadowBlur = 18;
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.ellipse(54, -135, 24, 96, 0, 0, Math.PI * 2);
+      ctx.ellipse(58, -135, 24, 96, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
